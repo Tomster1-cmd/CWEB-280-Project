@@ -1,7 +1,11 @@
 
-const mysql = require("mysql12");
+const mysql = require("mysql2");
 
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path: path.join(__dirname, "../.env")
+});
 
 const db = mysql.createConnection({
 
@@ -28,4 +32,4 @@ db.connect((error) => {
 
 });
 
-moudle.exports = db;
+module.exports = db;
