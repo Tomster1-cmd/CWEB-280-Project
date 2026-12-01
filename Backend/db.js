@@ -1,5 +1,5 @@
 
-const mysql = require("mysql12");
+const mysql = require("mysql2");
 
 require("dotenv").config();
 
@@ -28,4 +28,4 @@ db.connect((error) => {
 
 });
 
-moudle.exports = db;
+module.exports = db;
