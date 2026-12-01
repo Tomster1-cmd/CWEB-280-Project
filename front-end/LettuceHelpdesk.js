@@ -35,6 +35,7 @@ closeSupport.addEventListener("click", function()
     supportDashboard.style.display = "none";
 });
 
+
 /* =====================================
    OPEN TICKET POPUP
    ===================================== */
@@ -52,8 +53,16 @@ openTicket.addEventListener("click", function()
         return;
     }
 
+    // Automatically fill in employee information
+    document.getElementById("ticketName").value =
+        firstName + " " + lastName;
+
+    document.getElementById("ticketEmail").value = email;
+
+    // Display the ticket popup
     ticketPopup.style.display = "block";
 });
+
 
 /* =====================================
    SAVE PREFERENCES
@@ -95,13 +104,14 @@ window.addEventListener("click", function(event)
     }
 });
 
+
 /* =====================================
    SUBMIT SUPPORT TICKET
    ===================================== */
 
 ticketForm.addEventListener("submit", function(event)
 {
-    // Prevent page from refreshing
+    // Prevent page refresh
     event.preventDefault();
 
     // Get employee information from Preferences
@@ -110,35 +120,51 @@ ticketForm.addEventListener("submit", function(event)
     const department = document.getElementById("department").value;
     const email = document.getElementById("userEmail").value;
 
-    // Get issue information from the ticket popup
+    // Get ticket information
     const issue = document.getElementById("issue").value;
     const priority = document.getElementById("priority").value;
     const subject = document.getElementById("subject").value;
     const description = document.getElementById("description").value;
 
-    // Check that employee information has been entered
-    if (!firstName || !lastName || !department || !email)
+    // Get the ticket table
+    const ticketTable = document.getElementById("ticketTable");
+
+    // Get the table body
+    const tableBody = ticketTable.querySelector("tbody");
+
+    // Generate the next ticket ID
+    const ticketID = String(tableBody.rows.length + 1).padStart(3, "0");
+
+    // Create a new table row
+    const newRow = tableBody.insertRow();
+
+    // Add ticket information to the new row
+    const ticketData = [
+        ticketID,
+        firstName + " " + lastName,
+        department,
+        subject,
+        priority,
+        "Pending"
+    ];
+
+    // Insert each piece of information into the table
+    ticketData.forEach(function(data)
     {
-        alert("Please complete your employee information in Preferences first.");
-        return;
-    }
+        const cell = newRow.insertCell();
+        cell.textContent = data;
+    });
 
-    // Display successful submission message
-    alert(
-        "Ticket Submitted Successfully!\n\n" +
-        "First Name: " + firstName + "\n" +
-        "Last Name: " + lastName + "\n" +
-        "Department: " + department + "\n" +
-        "Email: " + email + "\n" +
-        "Category: " + issue + "\n" +
-        "Priority: " + priority + "\n" +
-        "Subject: " + subject + "\n" +
-        "Description: " + description
-    );
+    // Store description as a tooltip on the subject
+    newRow.cells[3].title = description;
 
-    // Clear the ticket form
+    // Display confirmation
+    alert("Your ticket has been successfully submitted!");
+
+    // Reset the ticket form
     ticketForm.reset();
 
     // Close the popup
     ticketPopup.style.display = "none";
 });
+
