@@ -1,0 +1,22 @@
+POST http://localhost:3001/api/tickets
+Content-Type: application/json
+
+{
+  "contactInfoId": 1,
+  "typeOfIssue": "Hardware",
+  "priority": "High",
+  "typeOfTicket": "Technical Support",
+  "issueDescription": "My computer will not turn on."
+}
+###
+POST http://localhost:3001/api/tickets
+Content-Type: application/json
+
+{
+  "contactInfoId": 1,
+  "typeOfIssue": "Software",
+  "priority": "High",
+  "typeOfTicket": "Technical Support",
+  "issueDescription": "Microsoft Outlook keeps crashing when I try to open emails."
+}
+
