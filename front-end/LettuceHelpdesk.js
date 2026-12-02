@@ -3,36 +3,113 @@
    GET HTML ELEMENTS
    ===================================== */
 
-// Get the ticket popup
 const ticketPopup = document.getElementById("ticketPopup");
-
-// Get the Create Ticket button
 const openTicket = document.getElementById("openTicket");
-
-// Get the close button
 const closeButton = document.querySelector(".close");
-
-// Get the ticket form
 const ticketForm = document.getElementById("ticketForm");
 
-//Support Link
 const supportLink = document.getElementById("supportLink");
 const supportDashboard = document.getElementById("support-dashboard");
+const closeSupport = document.getElementById("closeSupport");
 
-supportLink.addEventListener("click", function(event)
+const savePreferences = document.getElementById("savePreferences");
+
+const firstNameInput = document.getElementById("firstName");
+const lastNameInput = document.getElementById("lastName");
+const departmentInput = document.getElementById("department");
+const emailInput = document.getElementById("userEmail");
+
+
+/* =====================================
+   IT SUPPORT DASHBOARD
+   ===================================== */
+
+if (supportLink && supportDashboard)
+{
+    supportLink.addEventListener("click", function(event)
+    {
+        event.preventDefault();
+
+        supportDashboard.style.display = "block";
+        supportDashboard.scrollIntoView({ behavior: "smooth" });
+    });
+}
+
+if (closeSupport && supportDashboard)
+{
+    closeSupport.addEventListener("click", function()
+    {
+        supportDashboard.style.display = "none";
+    });
+}
+
+
+/* =====================================
+   LOAD SAVED PREFERENCES
+   ===================================== */
+
+let employeePreferences = null;
+
+try
+{
+    employeePreferences = JSON.parse(
+        localStorage.getItem("employeePreferences")
+    );
+}
+catch (error)
+{
+    console.error("Failed to load preferences:", error);
+}
+
+if (employeePreferences)
+{
+    firstNameInput.value = employeePreferences.firstName;
+    lastNameInput.value = employeePreferences.lastName;
+    departmentInput.value = employeePreferences.department;
+    emailInput.value = employeePreferences.email;
+}
+
+
+
+/* =====================================
+   SAVE PREFERENCES
+   ===================================== */
+
+savePreferences.addEventListener("click", function(event)
 {
     event.preventDefault();
 
-    supportDashboard.style.display = "block";
-    supportDashboard.scrollIntoView({ behavior: "smooth" });
-});
+    const firstName = firstNameInput.value.trim();
+    const lastName = lastNameInput.value.trim();
+    const department = departmentInput.value;
+    const email = emailInput.value.trim();
 
-// Close IT Support Dashboard
-const closeSupport = document.getElementById("closeSupport");
+    if (!firstName || !lastName || !department || !email)
+    {
+        alert("Please complete all required fields.");
+        return;
+    }
 
-closeSupport.addEventListener("click", function()
-{
-    supportDashboard.style.display = "none";
+    if (!emailInput.checkValidity())
+    {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    employeePreferences = {
+        firstName: firstName,
+        lastName: lastName,
+        department: department,
+        email: email
+    };
+
+    // Save employee information in the browser
+    localStorage.setItem(
+        "employeePreferences",
+        JSON.stringify(employeePreferences)
+    );
+
+    alert("Your preferences have been saved successfully!");
 });
 
 
@@ -42,22 +119,19 @@ closeSupport.addEventListener("click", function()
 
 openTicket.addEventListener("click", function()
 {
-    const firstName = document.getElementById("firstName").value;
-    const lastName = document.getElementById("lastName").value;
-    const department = document.getElementById("department").value;
-    const email = document.getElementById("userEmail").value;
-
-    if (!firstName || !lastName || !department || !email)
+    if (!employeePreferences)
     {
-        alert("Please complete your employee information in Preferences first.");
+        alert("Please complete and save your employee information in Preferences first.");
         return;
     }
 
     // Automatically fill in employee information
     document.getElementById("ticketName").value =
-        firstName + " " + lastName;
+        employeePreferences.firstName + " " +
+        employeePreferences.lastName;
 
-    document.getElementById("ticketEmail").value = email;
+    document.getElementById("ticketEmail").value =
+        employeePreferences.email;
 
     // Display the ticket popup
     ticketPopup.style.display = "block";
@@ -65,41 +139,18 @@ openTicket.addEventListener("click", function()
 
 
 /* =====================================
-   SAVE PREFERENCES
-   ===================================== */
-
-const savePreferences = document.getElementById("savePreferences");
-
-savePreferences.addEventListener("click", function()
-{
-    const firstName = document.getElementById("firstName").value;
-    const lastName = document.getElementById("lastName").value;
-    const department = document.getElementById("department").value;
-    const email = document.getElementById("userEmail").value;
-
-    if (!firstName || !lastName || !department || !email)
-    {
-        alert("Please complete all required fields.");
-        return;
-    }
-
-    alert("Your preferences have been saved successfully!");
-});
-
-/* =====================================
    CLOSE TICKET POPUP
    ===================================== */
 
-// Close popup when X is clicked
 closeButton.addEventListener("click", function()
 {
     ticketPopup.style.display = "none";
 });
 
-// Close popup when clicking outside the form
 window.addEventListener("click", function(event)
 {
-    if (event.target === ticketPopup) {
+    if (event.target === ticketPopup)
+    {
         ticketPopup.style.display = "none";
     }
 });
@@ -109,62 +160,172 @@ window.addEventListener("click", function(event)
    SUBMIT SUPPORT TICKET
    ===================================== */
 
-ticketForm.addEventListener("submit", function(event)
+ticketForm.addEventListener("submit", async function(event)
 {
-    // Prevent page refresh
     event.preventDefault();
 
-    // Get employee information from Preferences
-    const firstName = document.getElementById("firstName").value;
-    const lastName = document.getElementById("lastName").value;
-    const department = document.getElementById("department").value;
-    const email = document.getElementById("userEmail").value;
+    // Validate saved employee information
+    if (!employeePreferences)
+    {
+        alert("Please save your employee preferences first.");
+        return;
+    }
 
     // Get ticket information
     const issue = document.getElementById("issue").value;
-    const priority = document.getElementById("priority").value;
-    const subject = document.getElementById("subject").value;
-    const description = document.getElementById("description").value;
+    const subject = document.getElementById("subject").value.trim();
+    const description = document.getElementById("description").value.trim();
 
-    // Get the ticket table
-    const ticketTable = document.getElementById("ticketTable");
-
-    // Get the table body
-    const tableBody = ticketTable.querySelector("tbody");
-
-    // Generate the next ticket ID
-    const ticketID = String(tableBody.rows.length + 1).padStart(3, "0");
-
-    // Create a new table row
-    const newRow = tableBody.insertRow();
-
-    // Add ticket information to the new row
-    const ticketData = [
-        ticketID,
-        firstName + " " + lastName,
-        department,
-        subject,
-        priority,
-        "Pending"
-    ];
-
-    // Insert each piece of information into the table
-    ticketData.forEach(function(data)
+    if (!issue || !subject || !description)
     {
-        const cell = newRow.insertCell();
-        cell.textContent = data;
-    });
+        alert("Please complete all ticket fields.");
+        return;
+    }
 
-    // Store description as a tooltip on the subject
-    newRow.cells[3].title = description;
+    const submitButton = ticketForm.querySelector(
+        'button[type="submit"], input[type="submit"]'
+    );
 
-    // Display confirmation
-    alert("Your ticket has been successfully submitted!");
+    if (submitButton)
+    {
+        submitButton.disabled = true;
+    }
 
-    // Reset the ticket form
-    ticketForm.reset();
+    try
+    {
+        // Send ticket information to the backend
+        const response = await fetch("/api/tickets", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                firstName: employeePreferences.firstName,
+                lastName: employeePreferences.lastName,
+                department: employeePreferences.department,
+                typeOfIssue: issue,
+                typeOfTicket: "Technical Support",
+                issueDescription: subject + ": " + description
+            })
+        });
 
-    // Close the popup
-    ticketPopup.style.display = "none";
+        const data = await response.json();
+
+        // Check whether the ticket was created
+        if (!response.ok)
+        {
+            throw new Error(data.message || "Ticket submission failed.");
+        }
+
+        // Confirm successful database insertion
+        alert(
+            "Ticket created successfully!\nTicket ID: " +
+            data.ticketId
+        );
+
+        // Reset and close the ticket form
+        ticketForm.reset();
+        ticketPopup.style.display = "none";
+        await loadTickets();
+    }
+    catch (error)
+    {
+        console.error(error);
+
+        alert("Failed to create ticket: " + error.message);
+    }
+    finally
+    {
+        if (submitButton)
+        {
+            submitButton.disabled = false;
+        }
+    }
 });
 
+
+
+/* =====================================
+   LOAD TICKETS FROM DATABASE
+   ===================================== */
+
+async function loadTickets()
+{
+    const tableBody = document.getElementById("ticketTableBody");
+
+    try
+    {
+        // Retrieve tickets from the backend
+        const response = await fetch("/api/tickets");
+
+        if (!response.ok)
+        {
+            throw new Error("Failed to retrieve tickets.");
+        }
+
+        const tickets = await response.json();
+
+        // Clear existing table rows
+        tableBody.innerHTML = "";
+
+        // Display each ticket from the database
+        tickets.forEach(function(ticket)
+        {
+            const newRow = tableBody.insertRow();
+
+            const description = ticket.IssueDescription || "";
+
+            // Extract the subject from the description
+            const subject = description.split(":")[0];
+
+            const ticketData = [
+                ticket.TicketID,
+                `${ticket.FirstName || ""} ${ticket.LastName || ""}`.trim(),
+                ticket.NameOfDepartment,
+                subject,
+                ticket.Priority,
+                ticket.Status
+            ];
+
+            // Insert ticket information into the table
+            ticketData.forEach(function(data)
+            {
+                const cell = newRow.insertCell();
+
+                cell.textContent = data ?? "";
+            });
+
+            // Display full description when hovering over subject
+            newRow.cells[3].title = description;
+        });
+
+        // Display a message if no tickets exist
+        if (tickets.length === 0)
+        {
+            const row = tableBody.insertRow();
+            const cell = row.insertCell();
+
+            cell.colSpan = 6;
+            cell.textContent = "No tickets have been submitted.";
+        }
+    }
+    catch (error)
+    {
+        console.error("Error loading tickets:", error);
+
+        tableBody.innerHTML = "";
+
+        const row = tableBody.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 6;
+        cell.textContent = "Unable to load tickets.";
+    }
+}
+
+
+/* =====================================
+   LOAD TICKETS WHEN PAGE OPENS
+   ===================================== */
+
+document.addEventListener("DOMContentLoaded", loadTickets);

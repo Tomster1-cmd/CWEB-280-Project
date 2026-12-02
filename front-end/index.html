@@ -1,36 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/html">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lettuce Helpdesk</title>
     <link rel="stylesheet" href="Lettuce Helpdesk.css">
 </head>
+
 <body>
+
 <nav class="topbar">
-<a href="#dashboard">Dashboard</a>
-<a href="#new-ticket">New Tickets</a>
-<a href="#my-tickets">My Tickets</a>
-<a href="#support-dashboard" id="supportLink">IT Support</a>
-<a href="#preferences">Preferences</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#new-ticket">New Tickets</a>
+    <a href="#my-tickets">My Tickets</a>
+    <a href="#support-dashboard" id="supportLink">IT Support</a>
+    <a href="#preferences">Preferences</a>
 </nav>
 
 <main class="main-content">
+
+    <!-- Introduction -->
     <section class="introduction" id="dashboard">
+
         <h2>Introduction</h2>
-        <p>We are the Lettuce Helpdesk, our goal is to create an application
-            that will help tech companies or small businesses.</p>
+
+        <p>
+            We are the Lettuce Helpdesk, our goal is to create an application
+            that will help tech companies or small businesses.
+        </p>
+
         <h3>Our mission</h3>
-        <p>Our goal is to build a working IT helpdesk application
+
+        <p>
+            Our goal is to build a working IT helpdesk application
             that makes it easier for employees to report
-            problems and for IT staff to manage them.</p>
+            problems and for IT staff to manage them.
+        </p>
+
     </section>
 
+
+    <!-- IT Support Dashboard -->
     <section id="support-dashboard" style="display: none;">
 
         <h2>IT Support Dashboard</h2>
 
-        <button type="button" id="closeSupport">Close Dashboard</button>
+        <button type="button" id="closeSupport">
+            Close Dashboard
+        </button>
+
         <!-- Dashboard Statistics -->
         <div class="dashboard-stats">
 
@@ -107,34 +125,43 @@
                     <h3>Customer Team</h3>
                     <p>Our team is here to help employees.</p>
                 </div>
+
             </div>
+
         </div>
 
     </section>
 
+
+    <!-- Create Ticket Section -->
     <section id="new-ticket" class="ticket-section">
 
-            <h2>Create a Ticket</h2>
+        <h2>Create a Ticket</h2>
 
-            <p>
-                Having technical difficulties?
-                Submit a ticket to our IT support team.
-            </p>
+        <p>
+            Having technical difficulties?
+            Submit a ticket to our IT support team.
+        </p>
 
-            <button id="openTicket">Create Ticket</button>
+        <button type="button" id="openTicket">
+            Create Ticket
+        </button>
 
-        </section>
+    </section>
+
 
     <!-- My Tickets Section -->
     <section id="my-tickets">
 
-        <h2>My Tickets</h2>
+        <h2>Submitted Tickets</h2>
 
-        <p>View and track your submitted support tickets.</p>
+        <p id="ticketConfirmation" role="status"></p>
+
+        <p>View and track submitted support tickets.</p>
 
         <table id="ticketTable">
-    <thead>
-            <!-- Table Headings -->
+
+            <thead>
             <tr>
                 <th>Ticket ID</th>
                 <th>Employee</th>
@@ -143,49 +170,45 @@
                 <th>Priority</th>
                 <th>Status</th>
             </tr>
-    </thead>
-            <!-- Ticket 1: Incomplete -->
-            <tbody>
-            <tr>
-                <td>001</td>
-                <td>John Smith</td>
-                <td>IT</td>
-                <td>Computer Problem</td>
-                <td>High</td>
-                <td>Incomplete</td>
-            </tr>
+            </thead>
 
-            <!-- Ticket 2: Completed -->
-            <tr>
-                <td>002</td>
-                <td>Jane Doe</td>
-                <td>HR</td>
-                <td>Password Reset</td>
-                <td>Low</td>
-                <td>Completed</td>
-            </tr>
+            <tbody id="ticketTableBody">
+            <!-- Database tickets will be inserted here -->
             </tbody>
+
         </table>
 
     </section>
 
 
+    <!-- Preferences Section -->
     <section id="preferences">
+
         <h2>Preferences</h2>
+
         <p>Manage your account preferences.</p>
+
         <form>
+
             <!-- First Name -->
             <label for="firstName">First Name</label>
-            <input type="text" id="firstName"
-                   placeholder="Enter your first name" required>
+
+            <input type="text"
+                   id="firstName"
+                   placeholder="Enter your first name"
+                   required>
 
             <!-- Last Name -->
             <label for="lastName">Last Name</label>
-            <input type="text" id="lastName"
-                   placeholder="Enter your last name" required>
+
+            <input type="text"
+                   id="lastName"
+                   placeholder="Enter your last name"
+                   required>
 
             <!-- Department -->
             <label for="department">Department</label>
+
             <select id="department" required>
                 <option value="">Select your department</option>
                 <option>IT</option>
@@ -196,11 +219,15 @@
                 <option>Administration</option>
                 <option>Other</option>
             </select>
+
             <!-- Email -->
             <label for="userEmail">Email Address</label>
-            <input type="email" id="userEmail"
+
+            <input type="email"
+                   id="userEmail"
                    placeholder="Enter your email">
 
+            <!-- Notification Settings -->
             <h3>Notification Settings</h3>
 
             <label>
@@ -213,25 +240,45 @@
                 Receive email notifications
             </label>
 
-            <button type="button" id="savePreferences">Save Preferences</button>
+            <button type="button" id="savePreferences">
+                Save Preferences
+            </button>
+
         </form>
+
     </section>
+
 </main>
 
+
+<!-- Submit Ticket Popup -->
 <div id="ticketPopup" class="popup">
+
     <div class="popup-content">
+
         <span class="close">&times;</span>
+
         <h2>Submit a Support Ticket</h2>
 
         <form id="ticketForm">
 
+            <!-- Full Name -->
             <label for="ticketName">Full Name</label>
-            <input type="text" id="ticketName" readonly>
 
+            <input type="text"
+                   id="ticketName"
+                   readonly>
+
+            <!-- Email Address -->
             <label for="ticketEmail">Email Address</label>
-            <input type="email" id="ticketEmail" readonly>
 
+            <input type="email"
+                   id="ticketEmail"
+                   readonly>
+
+            <!-- Issue Category -->
             <label for="issue">Issue Category</label>
+
             <select id="issue" required>
                 <option value="">Select an issue</option>
                 <option>Hardware</option>
@@ -241,33 +288,52 @@
                 <option>Other</option>
             </select>
 
-            <label for="priority">Priority Level</label>
-            <select id="priority" required>
-                <option value="">Select priority</option>
-                <option>Low</option>
-                <option>Medium</option>
-                <option>High</option>
-                <option>Critical</option>
-            </select>
+            <!-- Automatic Priority -->
+            <p>
+                Priority is automatically determined based on
+                the issue description.
+            </p>
 
+            <!-- Issue Subject -->
             <label for="subject">Issue Subject</label>
-            <input type="text" id="subject"
-                   placeholder="Briefly describe the issue" required>
 
+            <input type="text"
+                   id="subject"
+                   placeholder="Briefly describe the issue"
+                   required>
+
+            <!-- Issue Description -->
             <label for="description">Issue Description</label>
+
             <textarea id="description"
                       placeholder="Explain the technical problem..."
-                      required>
+                      required></textarea>
 
-            </textarea>
-            <button type="submit">Submit Ticket</button>
+            <!-- Submit Button -->
+            <button type="submit" id="submitTicketButton">
+                Submit Ticket
+            </button>
+
+            <!-- Submission Status -->
+            <p id="ticketStatus" role="status"></p>
+
         </form>
+
     </div>
+
 </div>
+
+
+<!-- Footer -->
 <footer class="footer">
+
     <p>&copy; 2026 Lettuce Helpdesk. All rights reserved.</p>
+
     <p>IT Support Made Simple.</p>
+
 </footer>
-<script src="Lettuce%20Helpdesk.js"></script>
+
+<script src="LettuceHelpdesk.js"></script>
+
 </body>
 </html>
