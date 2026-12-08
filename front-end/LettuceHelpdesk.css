@@ -514,8 +514,141 @@ p
 }
 
 /* Close button hover effect */
-.close:hover {
+.close:hover
+{
     color: #09C071;
+}
+
+/* =========================================
+   ADMINISTRATOR LOGIN
+   ========================================= */
+
+#adminLoginForm
+{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+#adminLoginForm input
+{
+    padding: 10px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+#loginError
+{
+    color: red;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   ADMINISTRATOR BUTTONS
+   ========================================= */
+
+#adminLogin,
+#adminLogout,
+#adminLoginForm button,
+#adminTicketTable button,
+#saveTicketStatus
+{
+    background-color: #09C071;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#adminLogin:hover,
+#adminLogout:hover,
+#adminLoginForm button:hover,
+#adminTicketTable button:hover,
+#saveTicketStatus:hover
+{
+    background-color: #078F55;
+}
+
+
+/* =========================================
+   ADMINISTRATOR TICKET MANAGEMENT
+   ========================================= */
+
+#adminTicketManagement
+{
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+#adminTicketTable
+{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 750px;
+}
+
+#adminTicketTable th
+{
+    background-color: #09C071;
+    color: white;
+    padding: 12px;
+}
+
+#adminTicketTable td
+{
+    color: white;
+    padding: 12px;
+    border-bottom: 1px solid #555;
+}
+
+#adminTicketTable tr:hover
+{
+    background-color: #333333;
+}
+
+
+/* =========================================
+   FULL SUPPORT TICKET DETAILS
+   ========================================= */
+
+#ticketDetails
+{
+    text-align: left;
+    background-color: #252525;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+#ticketDetails p
+{
+    text-align: left;
+    font-size: 16px;
+    white-space: pre-wrap;
+}
+
+#updateStatus
+{
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+#saveTicketStatus
+{
+    width: 100%;
+}
+
+.topbar
+{
+    flex-wrap: wrap;
 }
 
 /* =========================================
