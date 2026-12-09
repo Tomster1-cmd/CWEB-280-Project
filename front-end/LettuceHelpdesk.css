@@ -734,3 +734,46 @@ p
     color: #a3e635;
     text-decoration: underline;
 }
+
+/*
+   Nav bar that is sticky
+
+   Keeps navigation accessible while
+   scrolling between dashboard sections.
+    */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    flex-wrap: wrap;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+main section {
+    scroll-margin-top: 100px;
+}
+
+/* Display the authorized support dashboard. */
+
+#support-dashboard {
+    display: block;
+}
+
+/* Logout button styling */
+
+.topbar button {
+    background-color: #09C071;
+    color: #161616;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.topbar form {
+    margin: 0;
+}
