@@ -1,34 +1,225 @@
+
+/* =========================================
+   INTRODUCTION SECTION
+   Controls the appearance of the introduction
+   ========================================= */
+
 .introduction
 {
     font-family: Verdana, Geneva, Tahoma, sans-serif;
+    background-color: #161616;
     color: white;
 }
+
+/* =========================================
+   DASHBOARD STATISTICS
+   Controls the four dashboard statistic cards
+   ========================================= */
+
+.dashboard-stats
+{
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.stat-card
+{
+    flex: 1;
+    min-width: 150px;
+    padding: 15px;
+    color: white;
+    border-radius: 5px;
+}
+
+.stat-card h3
+{
+    color: white;
+    font-size: 16px;
+}
+
+.stat-card p
+{
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Individual dashboard card colours */
+
+.total-tickets
+{
+    background-color: blue;
+}
+
+.total-solved
+{
+    background-color: #09C071;
+}
+
+.total-pending
+{
+    background-color: red;
+}
+
+.total-progress
+{
+    background-color: orange;
+}
+
+/* IT Support Dashboard */
+
+#support-dashboard
+{
+    display: none;
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #161616;
+    color: white;
+}
+
+
+#closeSupport
+{
+    background-color: #09C071;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+#closeSupport:hover
+{
+    background-color: #078F55;
+}
+/* =========================================
+   DASHBOARD ANALYTICS
+   Controls the dashboard chart and information
+   ========================================= */
+
+.dashboard-analytics
+{
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* Analytics chart container */
+
+.analytics-chart
+{
+    background-color: #09C071;
+    padding: 20px;
+    border-radius: 5px;
+    min-height: 220px;
+}
+
+.analytics-chart h3
+{
+    color: white;
+}
+
+/* Bar chart layout */
+
+.chart
+{
+    display: flex;
+    justify-content: space-around;
+    align-items: end;
+    height: 150px;
+    gap: 15px;
+    padding: 10px;
+}
+
+.chart-bar
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+    height: 100%;
+    flex: 1;
+    gap: 5px;
+}
+
+.bar
+{
+    background-color: white;
+    width: 100%;
+    max-width: 35px;
+    border-radius: 4px 4px 0 0;
+}
+
+.chart-bar span
+{
+    color: white;
+    font-size: 13px;
+}
+
+/* Information cards */
+
+.analytics-info
+{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-card
+{
+    background-color: #09C071;
+    padding: 15px;
+    border-radius: 5px;
+    flex: 1;
+}
+
+.info-card h3,
+.info-card p
+{
+    color: white;
+}
+
+/* Responsive dashboard */
+
+@media (max-width: 700px)
+{
+    .dashboard-analytics
+    {
+        grid-template-columns: 1fr;
+    }
+}
+/* Main headings */
 .heading
 {
-    color: #2e7031;
+    color: white;
     font-size: 32px;
     text-align: center;
 }
 
+/* Smaller headings */
 .sub-heading
 {
-    color: #4a8c50;
+    color: white;
     font-size: 25px;
     text-align: center;
 }
 
-p
-{
-    font-size: 18px;
-    line-height: 1.6;
-    text-align: center;
-}
+
+
+/* =========================================
+   GENERAL PAGE SETTINGS
+   Controls the overall website appearance
+   ========================================= */
 
 body
 {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-
+    background-color: #09C071;
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center;
@@ -37,39 +228,221 @@ body
     color: white;
 }
 
-.ticket-section h2, p
+/* Makes all paragraphs white by default */
+p
+{
+    font-size: 18px;
+    line-height: 1.6;
+    text-align: center;
+    color: white;
+}
+
+
+/* =========================================
+   MAIN CONTENT AREA
+   Controls the background and text of the
+   main dashboard sections
+   ========================================= */
+
+.main-content
+{
+    flex: 1;
+    background-color: #161616;
+    padding: 20px;
+    color: white;
+}
+
+/* Adds spacing between each section */
+.main-content section
+{
+    margin-bottom: 35px;
+}
+
+/* Makes all section headings white */
+.main-content h2,
+.main-content h3
 {
     color: white;
 }
 
-.popup-content h2
+/* Ensures all section text is white */
+.main-content p,
+.main-content label
 {
     color: white;
 }
+
+
+/* =========================================
+   TOP NAVIGATION BAR
+   Controls Dashboard, New Tickets,
+   My Tickets and Preferences
+   ========================================= */
+
+.topbar
+{
+    background-color: #161616;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Navigation link appearance */
+.topbar a
+{
+    color: aquamarine;
+    text-decoration: none;
+}
+
+/* Changes navigation links to white when hovered */
+.topbar a:hover
+{
+    color: white;
+}
+
+/* Removes default heading spacing */
+.topbar h2
+{
+    margin: 0;
+}
+
+
+/* =========================================
+   TICKET SECTION
+   Controls the Create Ticket section
+   ========================================= */
+
 .ticket-section
 {
     color: white;
 }
 
+/* Ticket section headings */
+.ticket-section h2
+{
+    color: white;
+}
+
+/* Ticket section paragraphs */
 .ticket-section p
 {
     color: white;
 }
 
-
+/* Create Ticket button appearance */
 .ticket-section button
 {
-    background-color: white;
-    color: #e5eae5;
+    background-color: #09C071;
+    color: white;
     border: none;
     padding: 10px 20px;
     cursor: pointer;
 }
 
+/* Button hover effect */
 .ticket-section button:hover
 {
-    background-color: #e0e0e0;
+    background-color: #078F55;
 }
+
+
+/* =========================================
+   MY TICKETS TABLE
+   Controls the appearance of the ticket list
+   ========================================= */
+
+#my-tickets
+{
+    overflow-x: auto;
+}
+
+/* Table size and spacing */
+#my-tickets table
+{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 650px;
+}
+
+/* Table heading appearance */
+#my-tickets th
+{
+    background-color: #09C071;
+    color: white;
+    padding: 12px;
+}
+
+/* Table cell appearance */
+#my-tickets td
+{
+    padding: 12px;
+    border-bottom: 1px solid #555;
+    text-align: center;
+    color: white;
+}
+
+/* Changes table row background when hovered */
+#my-tickets tr:hover
+{
+    background-color: #333333;
+}
+
+
+/* =========================================
+   PREFERENCES SECTION
+   Controls the account preferences form
+   ========================================= */
+
+#preferences form
+{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Preferences input fields */
+#preferences input
+{
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+/* Preferences labels */
+#preferences label
+{
+    color: white;
+}
+
+#preferences select
+{
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+#preferences button
+{
+    background-color: #09C071;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+}
+
+#preferences button:hover
+{
+    background-color: #078F55;
+}
+/* =========================================
+   TICKET POPUP
+   Controls the Create Support Ticket window
+   ========================================= */
+
+/* Popup form layout */
 #ticketForm
 {
     display: flex;
@@ -80,6 +453,7 @@ body
     color: white;
 }
 
+/* Popup input fields, dropdowns and text area */
 #ticketForm input,
 #ticketForm select,
 #ticketForm textarea
@@ -89,12 +463,21 @@ body
     box-sizing: border-box;
 }
 
+/* Popup form labels */
 #ticketForm label
 {
     display: block;
     font-weight: bold;
+    color: white;
 }
 
+/* Popup heading */
+.popup-content h2
+{
+    color: white;
+}
+
+/* Popup window content */
 .popup-content
 {
     width: 90%;
@@ -104,8 +487,8 @@ body
     box-sizing: border-box;
 }
 
-
-.popup 
+/* Ticket popup background */
+.popup
 {
     display: none;
     position: fixed;
@@ -116,26 +499,238 @@ body
     height: 100%;
     overflow: auto;
     background-color: rgba(0, 0, 0, 0.7);
-}
-
-.popup-content
-{
-    background-color: #2e7031;
-    width: 90%;
-    max-width: 500px;
-    margin: 5% auto;
-    padding: 25px;
+    background-color: #161616;
     border-radius: 10px;
-    box-sizing: border-box;
-    position: relative;
 }
 
-.close 
+/* Close button appearance */
+.close
 {
-    position: absolute;
-    right: 20px;
-    top: 10px;
-    font-size: 30px;
-    cursor: pointer;
     color: white;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Close button hover effect */
+.close:hover
+{
+    color: #09C071;
+}
+
+/* =========================================
+   ADMINISTRATOR LOGIN
+   ========================================= */
+
+#adminLoginForm
+{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+#adminLoginForm input
+{
+    padding: 10px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+#loginError
+{
+    color: red;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   ADMINISTRATOR BUTTONS
+   ========================================= */
+
+#adminLogin,
+#adminLogout,
+#adminLoginForm button,
+#adminTicketTable button,
+#saveTicketStatus
+{
+    background-color: #09C071;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#adminLogin:hover,
+#adminLogout:hover,
+#adminLoginForm button:hover,
+#adminTicketTable button:hover,
+#saveTicketStatus:hover
+{
+    background-color: #078F55;
+}
+
+
+/* =========================================
+   ADMINISTRATOR TICKET MANAGEMENT
+   ========================================= */
+
+#adminTicketManagement
+{
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+#adminTicketTable
+{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    min-width: 750px;
+}
+
+#adminTicketTable th
+{
+    background-color: #09C071;
+    color: white;
+    padding: 12px;
+}
+
+#adminTicketTable td
+{
+    color: white;
+    padding: 12px;
+    border-bottom: 1px solid #555;
+}
+
+#adminTicketTable tr:hover
+{
+    background-color: #333333;
+}
+
+
+/* =========================================
+   FULL SUPPORT TICKET DETAILS
+   ========================================= */
+
+#ticketDetails
+{
+    text-align: left;
+    background-color: #252525;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+#ticketDetails p
+{
+    text-align: left;
+    font-size: 16px;
+    white-space: pre-wrap;
+}
+
+#updateStatus
+{
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+#saveTicketStatus
+{
+    width: 100%;
+}
+
+.topbar
+{
+    flex-wrap: wrap;
+}
+
+/* =========================================
+   SIDEBAR
+   Controls the optional dashboard sidebar
+   ========================================= */
+
+.dashboard-container
+{
+    display: flex;
+    min-height: calc(100vh - 60px);
+}
+
+.sidebar
+{
+    width: 180px;
+    background-color: #929292;
+    color: white;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* Sidebar navigation layout */
+.sidebar nav
+{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Sidebar links */
+.sidebar a
+{
+    color: white;
+    text-decoration: none;
+}
+
+/* Sidebar hover effect */
+.sidebar a:hover
+{
+    color: #09C071;
+}
+
+
+/* =========================================
+   FOOTER
+   Controls the bottom of the website
+   ========================================= */
+
+.footer
+{
+    background-color: #1f2937;
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    margin-top: 40px;
+}
+
+/* Footer paragraph spacing */
+.footer p
+{
+    margin: 8px 0;
+    color: white;
+}
+
+/* Optional footer links */
+.footer-links
+{
+    margin-top: 15px;
+}
+
+/* Footer link appearance */
+.footer-links a
+{
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+}
+
+/* Footer link hover effect */
+.footer-links a:hover
+{
+    color: #a3e635;
+    text-decoration: underline;
 }
