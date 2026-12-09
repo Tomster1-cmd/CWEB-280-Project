@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Lettuce Helpdesk</title>
+
+    <link rel="stylesheet"
+          href="/front-end/LettuceHelpdesk.css">
+</head>
+
+<body>
+
+{{!--
+     Nav Bar
+
+     Admin navigation will only be visible after backend has authorized it
+     --}}
+
+<nav class="topbar">
+
+    <a href="#dashboard">Dashboard</a>
+
+    <a href="#new-ticket">New Tickets</a>
+
+    <a href="#my-tickets">My Tickets</a>
+
+    {{#if isAdmin}}
+
+        <a href="#support-dashboard">
+            IT Support
+        </a>
+
+    {{/if}}
+
+    <a href="#preferences">Preferences</a>
+
+    <form action="/logout" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+
+</nav>
+
+
+<main class="main-content">
+
+    {{!-- Employee/Users dashboard --}}
+
+    <section id="dashboard"
+             class="introduction">
+
+        <h2>Welcome, {{username}}</h2>
+
+        <p>Account type: {{role}}</p>
+
+        <p>
+            Welcome to the Lettuce Helpdesk
+            support system.
+        </p>
+
+    </section>
+
+
+    {{!-- Create a ticket  --}}
+
+    <section id="new-ticket">
+
+        <h2>Create a Ticket</h2>
+
+        <p>
+            Submit a support ticket to
+            the IT department.
+        </p>
+
+        {{!-- Ticket form will be restored here. --}}
+
+    </section>
+
+
+    {{!-- Emploee/User tickets --}}
+
+    <section id="my-tickets">
+
+        <h2>My Tickets</h2>
+
+        <table id="ticketTable">
+
+            <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody id="ticketTableBody">
+
+            {{!-- Tickets will be loaded from the database API. --}}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+
+    {{!--
+         Admin role dashboard
+
+         Only rendered for administrators, API permissions
+         must also be verified by the backend.
+          --}}
+
+    {{#if isAdmin}}
+
+        <section id="support-dashboard">
+
+            <h2>IT Support Dashboard</h2>
+
+            <p>
+                Manage employee support tickets
+                and view database statistics.
+            </p>
+
+            <table id="adminTicketTable">
+
+                <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="adminTicketTableBody">
+                </tbody>
+
+            </table>
+
+        </section>
+
+    {{/if}}
+
+
+    {{!-- Users' prefrences --}}
+
+    <section id="preferences">
+
+        <h2>Account Preferences</h2>
+
+        <p>Username: {{username}}</p>
+
+        <p>Account role: {{role}}</p>
+
+    </section>
+
+</main>
+
+
+{{!-- Footer --}}
+
+<footer class="footer">
+
+    <p>
+        &copy; 2026 Lettuce Helpdesk.
+        All rights reserved.
+    </p>
+
+    <p>IT Support Made Simple.</p>
+
+</footer>
+
+</body>
+</html>
