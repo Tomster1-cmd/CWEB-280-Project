@@ -1,29 +1,284 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lettuce Helpdesk</title>
-    <link rel="stylesheet" href="Lettuce Helpdesk.css">
+    <link rel="stylesheet" href="LettuceHelpdesk.css">
 </head>
 <body>
-<section class="introduction">
-<h2>Introduction</h2>
-<p>We are the Lettuce Helpdesk, our goal is to create an application
-    that will help tech companies or small businesses.</p>
-<h3>Our mission</h3>
-<p>Our goal is to build a working IT helpdesk application
-    that makes it easier for employees to report
-    problems and for IT staff to manage them.</p>
-</section>
-<section class="ticket-section">
-    <h2>Create a Ticket</h2>
-    <p>
-        Having technical difficulties?
-        Submit a ticket to our IT support team.
-    </p>
-    <button id="openTicket">Create Ticket</button>
-</section>
+<nav class="topbar">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#new-ticket">New Tickets</a>
+    <a href="#my-tickets">My Tickets</a>
+
+    <a href="#support-dashboard"
+       id="supportLink"
+       style="display: none;">
+        IT Support
+    </a>
+
+    <button id="adminLogin" type="button">
+        Admin Login
+    </button>
+
+    <button id="adminLogout" type="button"
+            style="display: none;">
+        Logout
+    </button>
+
+    <a href="#preferences">Preferences</a>
+</nav>
+
+<main class="main-content">
+    <section class="introduction" id="dashboard">
+        <h2>Introduction</h2>
+        <p>We are the Lettuce Helpdesk, our goal is to create an application
+            that will help tech companies or small businesses.</p>
+        <h3>Our mission</h3>
+        <p>Our goal is to build a working IT helpdesk application
+            that makes it easier for employees to report
+            problems and for IT staff to manage them.</p>
+    </section>
+
+    <section id="support-dashboard" style="display: none;">
+
+        <h2>IT Support Dashboard</h2>
+        <button type="button" id="closeSupport">Close Dashboard</button>
+        <!-- Dashboard Statistics -->
+        <div class="dashboard-stats">
+            <div class="stat-card total-tickets">
+                <h3>Total Tickets</h3>
+                <p>12</p>
+            </div>
+            <div class="stat-card total-solved">
+                <h3>Total Solved</h3>
+                <p>8</p>
+            </div>
+            <div class="stat-card total-pending">
+                <h3>Total Pending</h3>
+                <p>2</p>
+            </div>
+
+            <div class="stat-card total-progress">
+                <h3>Total Progress</h3>
+                <p>3</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Analytics -->
+        <div class="dashboard-analytics">
+            <!-- Ticket Activity Chart -->
+            <div class="analytics-chart">
+                <h3>Ticket Activity</h3>
+                <div class="chart">
+                    <div class="chart-bar">
+                        <div class="bar" style="height: 40%"></div>
+                        <span>Mon</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="bar" style="height: 65%"></div>
+                        <span>Tue</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="bar" style="height: 50%"></div>
+                        <span>Wed</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="bar" style="height: 85%"></div>
+                        <span>Thu</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="bar" style="height: 70%"></div>
+                        <span>Fri</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Information -->
+            <div class="analytics-info">
+                <div class="info-card">
+                    <h3>Technical Support</h3>
+                    <p>Get assistance with your technical issues.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Customer Team</h3>
+                    <p>Our team is here to help employees.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Administrator Ticket Management -->
+        <div id="adminTicketManagement">
+            <h2>Manage Support Tickets</h2>
+            <table id="adminTicketTable">
+                <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Full Ticket Details Popup -->
+        <div id="ticketDetailsPopup" class="popup">
+            <div class="popup-content">
+        <span id="closeTicketDetails" class="close">
+            &times;
+        </span>
+                <h2>Support Ticket Details</h2>
+                <div id="ticketDetails"></div>
+                <label for="updateStatus">
+                    Update Ticket Status
+                </label>
+                <select id="updateStatus">
+                    <option>Pending</option>
+                    <option>In Progress</option>
+                    <option>Completed</option>
+                </select>
+                <button id="saveTicketStatus" type="button">
+                    Save Status
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Administrator Login Popup -->
+
+    <div id="adminLoginPopup" class="popup">
+        <div class="popup-content">
+        <span id="closeAdminLogin" class="close">
+            &times;
+        </span>
+            <h2>Administrator Login</h2>
+            <form id="adminLoginForm">
+                <label for="adminUsername">
+                    Username
+                </label>
+                <input type="text"
+                       id="adminUsername"
+                       placeholder="Enter username"
+                       required>
+
+                <label for="adminPassword">
+                    Password
+                </label>
+                <input type="password"
+                       id="adminPassword"
+                       placeholder="Enter password"
+                       required>
+                <button type="submit">Login</button>
+                <p id="loginError"></p>
+            </form>
+        </div>
+    </div>
+
+    <section id="new-ticket" class="ticket-section">
+            <h2>Create a Ticket</h2>
+            <p>
+                Having technical difficulties?
+                Submit a ticket to our IT support team.
+            </p>
+            <button id="openTicket">Create Ticket</button>
+        </section>
+
+    <!-- My Tickets Section -->
+    <section id="my-tickets">
+        <h2>My Tickets</h2>
+        <p>View and track your submitted support tickets.</p>
+        <table id="ticketTable">
+    <thead>
+            <!-- Table Headings -->
+            <tr>
+                <th>Ticket ID</th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Status</th>
+            </tr>
+    </thead>
+            <!-- Ticket 1: Incomplete -->
+            <tbody>
+            <tr>
+                <td>001</td>
+                <td>John Smith</td>
+                <td>IT</td>
+                <td>Computer Problem</td>
+                <td>High</td>
+                <td>Incomplete</td>
+            </tr>
+
+            <!-- Ticket 2: Completed -->
+            <tr>
+                <td>002</td>
+                <td>Jane Doe</td>
+                <td>HR</td>
+                <td>Password Reset</td>
+                <td>Low</td>
+                <td>Completed</td>
+            </tr>
+            </tbody>
+        </table>
+
+    </section>
+
+
+    <section id="preferences">
+        <h2>Preferences</h2>
+        <p>Manage your account preferences.</p>
+        <form>
+            <!-- First Name -->
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName"
+                   placeholder="Enter your first name" required>
+
+            <!-- Last Name -->
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName"
+                   placeholder="Enter your last name" required>
+
+            <!-- Department -->
+            <label for="department">Department</label>
+            <select id="department" required>
+                <option value="">Select your department</option>
+                <option>IT</option>
+                <option>Human Resources</option>
+                <option>Accounting</option>
+                <option>Sales</option>
+                <option>Marketing</option>
+                <option>Administration</option>
+                <option>Other</option>
+            </select>
+            <!-- Email -->
+            <label for="userEmail">Email Address</label>
+            <input type="email" id="userEmail"
+                   placeholder="Enter your email">
+
+            <h3>Notification Settings</h3>
+
+            <label>
+                <input type="checkbox" checked>
+                Receive ticket status notifications
+            </label>
+
+            <label>
+                <input type="checkbox" checked>
+                Receive email notifications
+            </label>
+
+            <button type="button" id="savePreferences">Save Preferences</button>
+        </form>
+    </section>
+</main>
 
 <div id="ticketPopup" class="popup">
     <div class="popup-content">
@@ -32,13 +287,11 @@
 
         <form id="ticketForm">
 
-            <label for="name">Full Name</label>
-            <input type="text" id="name"
-                   placeholder="Enter your name" required>
+            <label for="ticketName">Full Name</label>
+            <input type="text" id="ticketName" readonly>
 
-            <label for="email">Email Address</label>
-            <input type="email" id="email"
-                   placeholder="Enter your email" required>
+            <label for="ticketEmail">Email Address</label>
+            <input type="email" id="ticketEmail" readonly>
 
             <label for="issue">Issue Category</label>
             <select id="issue" required>
@@ -73,6 +326,10 @@
         </form>
     </div>
 </div>
-    <script src="script.js"></script>
+<footer class="footer">
+    <p>&copy; 2026 Lettuce Helpdesk. All rights reserved.</p>
+    <p>IT Support Made Simple.</p>
+</footer>
+<script src="LettuceHelpdesk.js"></script>
 </body>
 </html>
