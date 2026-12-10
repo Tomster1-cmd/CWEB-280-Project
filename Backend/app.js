@@ -1,3 +1,4 @@
+
 const express = require("express");
 const path = require("path");
 const db = require("./db");
@@ -15,6 +16,7 @@ const {
 
 const app = express();
 const PORT = 3001;
+
 
 //The server middleware so it can run
 app.use(helmet());
@@ -49,6 +51,7 @@ app.use(session({
     }
 }));
 
+
 //Handlebars config
 
 app.engine("handlebars", engine({
@@ -61,6 +64,7 @@ app.set(
     "views",
     path.join(__dirname, "../front-end/views")
 );
+
 
 //login and authentication routes
 
@@ -110,21 +114,31 @@ for (const file of publicFiles)
 
 
 //redirection for the old HTML entry points
+
 app.get(["/index.html", "/login.html"], (req, res) =>
 {
     res.redirect("/");
 });
 
-app.use(express.json());
 
+//Checks if the API is running
 
-
-app.get("/api/health", (req, res) => {
-    res.json({ message: "Lettuce Helpdesk API is running!" });
+app.get("/api/health", (req, res) =>
+{
+    res.json({
+        message: "Lettuce Helpdesk API is running!"
+    });
 });
-app.get("/api/db-test", authenticate, requireAdmin,  (req, res) => {
-    db.query("SELECT 1 AS result", (error, results) => {
-        if (error) {
+
+
+//Tests the database connection
+
+app.get("/api/db-test", authenticate, requireAdmin, (req, res) =>
+{
+    db.query("SELECT 1 AS result", (error, results) =>
+    {
+        if (error)
+        {
             console.error("Database error:", error.message);
 
             return res.status(500).json({
@@ -139,6 +153,8 @@ app.get("/api/db-test", authenticate, requireAdmin,  (req, res) => {
     });
 });
 
+
+//Retrieves tickets for the logged in employee
 
 app.get("/api/tickets", authenticate, async (req, res) =>
 {
@@ -196,7 +212,190 @@ app.get("/api/tickets", authenticate, async (req, res) =>
     }
 });
 
+
+//Retrieves all tickets for the admin
+
+app.get("/api/admin/tickets", authenticate, requireAdmin, async (req, res) =>
+{
+    try
+    {
+        const sql = `
+            SELECT v.*, t.SubmittedBy,
+
+                DATE_FORMAT(t.TicketDate, '%Y-%m-%d') AS DateCreated,
+
+                CASE
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM CompletedTickets c
+                        WHERE c.TicketID = v.TicketID
+                    ) THEN 'Completed'
+
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM IncompleteTickets i
+                        WHERE i.TicketID = v.TicketID
+                    ) THEN 'Incomplete'
+
+                    ELSE 'Unknown'
+                END AS Status
+
+            FROM TicketDetailsView v
+
+            INNER JOIN Ticket t
+                ON t.TicketID = v.TicketID
+
+            ORDER BY v.TicketID DESC
+        `;
+
+        const [tickets] = await db.promise().query(sql);
+
+        res.set("Cache-Control", "no-store");
+        res.json(tickets);
+    }
+    catch (error)
+    {
+        console.error(
+            "Error retrieving admin tickets:",
+            error.message
+        );
+
+        res.status(500).json({
+            message: "Failed to retrieve admin tickets."
+        });
+    }
+});
+
+
+//Retrieves ticket statistics for the admin
+
+app.get("/api/admin/statistics", authenticate, requireAdmin, async (req, res) =>
+{
+    try
+    {
+        const [statistics] = await db.promise().query(
+            "SELECT * FROM TicketStatisticsView"
+        );
+
+        res.set("Cache-Control", "no-store");
+        res.json(statistics[0] || {});
+    }
+    catch (error)
+    {
+        console.error(
+            "Error retrieving ticket statistics:",
+            error.message
+        );
+
+        res.status(500).json({
+            message: "Failed to retrieve ticket statistics."
+        });
+    }
+});
+
+
+//Completes a ticket
+
+app.patch("/api/admin/tickets/:id/complete", authenticate, requireAdmin, async (req, res) =>
+{
+    const ticketID = Number(req.params.id);
+
+    if (!Number.isSafeInteger(ticketID) || ticketID <= 0)
+    {
+        return res.status(400).json({
+            message: "Invalid ticket ID."
+        });
+    }
+
+    try
+    {
+        const [tickets] = await db.promise().query(
+            "SELECT TicketID FROM IncompleteTickets WHERE TicketID = ?",
+            [ticketID]
+        );
+
+        if (tickets.length === 0)
+        {
+            return res.status(409).json({
+                message: "Ticket does not exist or is already completed."
+            });
+        }
+
+        await db.promise().query(
+            "CALL CompleteTicket(?)",
+            [ticketID]
+        );
+
+        res.json({
+            message: "Ticket completed successfully."
+        });
+    }
+    catch (error)
+    {
+        console.error(
+            "Error completing ticket:",
+            error.message
+        );
+
+        res.status(500).json({
+            message: "Failed to complete ticket."
+        });
+    }
+});
+
+
+//Reopens a ticket
+
+app.patch("/api/admin/tickets/:id/reopen", authenticate, requireAdmin, async (req, res) =>
+{
+    const ticketID = Number(req.params.id);
+
+    if (!Number.isSafeInteger(ticketID) || ticketID <= 0)
+    {
+        return res.status(400).json({
+            message: "Invalid ticket ID."
+        });
+    }
+
+    try
+    {
+        const [tickets] = await db.promise().query(
+            "SELECT TicketID FROM CompletedTickets WHERE TicketID = ?",
+            [ticketID]
+        );
+
+        if (tickets.length === 0)
+        {
+            return res.status(409).json({
+                message: "Ticket does not exist or is already incomplete."
+            });
+        }
+
+        await db.promise().query(
+            "CALL ReopenTicket(?)",
+            [ticketID]
+        );
+
+        res.json({
+            message: "Ticket reopened successfully."
+        });
+    }
+    catch (error)
+    {
+        console.error(
+            "Error reopening ticket:",
+            error.message
+        );
+
+        res.status(500).json({
+            message: "Failed to reopen ticket."
+        });
+    }
+});
+
+
 //Authenticates ticket
+
 app.post("/api/tickets", authenticate, async (req, res) =>
 {
     const {
@@ -256,11 +455,12 @@ app.post("/api/tickets", authenticate, async (req, res) =>
 
 
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, () =>
+{
     console.log(`Server running on http://localhost:${PORT}`);
 });
 
-server.on("error", (error) => {
+server.on("error", (error) =>
+{
     console.error("Server error:", error);
-
 });

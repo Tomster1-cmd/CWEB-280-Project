@@ -102,3 +102,10 @@ SELECT * FROM Department;
 
 ALTER TABLE Ticket
     ADD COLUMN SubmittedBy VARCHAR(100);
+
+-- V7 - Associates tickets with user accounts
+
+ALTER TABLE Ticket
+    ADD COLUMN UserID INT NULL,
+    ADD CONSTRAINT fk_ticket_user
+        FOREIGN KEY (UserID) REFERENCES Users(UserID);
