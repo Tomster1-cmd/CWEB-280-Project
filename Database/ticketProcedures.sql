@@ -152,12 +152,14 @@ CREATE PROCEDURE CreateTicket(
     IN p_TypeOfIssue VARCHAR(50),
     IN p_Priority VARCHAR(50),
     IN p_TypeOfTicket VARCHAR(50),
-    in p_IssueDescription text
+    IN p_IssueDescription TEXT,
+    IN p_SubmittedBy VARCHAR(100)
 )
 BEGIN
     DECLARE v_IssuesID INT;
     DECLARE v_TicketID INT;
 
+    -- Roll back all changes if an error occurs.
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
         BEGIN
             ROLLBACK;
@@ -166,34 +168,41 @@ BEGIN
 
     START TRANSACTION;
 
-
     -- Validate that a contact ID has been provided.
     IF p_ContactInfoID IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Contact ID is required';
     END IF;
 
--- Validate that an issue type has been provided.
+    -- Validate that the submitter's name is provided.
+    IF p_SubmittedBy IS NULL
+        OR TRIM(p_SubmittedBy) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Submitter name is required';
+    END IF;
+
+    -- Validate that an issue type has been provided.
     IF p_TypeOfIssue IS NULL
         OR TRIM(p_TypeOfIssue) = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Issue type is required';
     END IF;
 
--- Validate that a detailed issue description has been provided.
+    -- Validate that an issue description has been provided.
     IF p_IssueDescription IS NULL
         OR TRIM(p_IssueDescription) = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Issue description is required';
     END IF;
 
--- Validate that a ticket category has been provided.
+    -- Validate that a ticket category has been provided.
     IF p_TypeOfTicket IS NULL
         OR TRIM(p_TypeOfTicket) = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Ticket category is required';
     END IF;
 
+    -- Verify that the associated contact exists.
     IF NOT EXISTS (
         SELECT 1
         FROM ContactInfo
@@ -203,6 +212,7 @@ BEGIN
             SET MESSAGE_TEXT = 'Contact does not exist';
     END IF;
 
+    -- Create the issue and calculate its priority.
     INSERT INTO Issues (
         TypeOfIssue,
         IssueDescription,
@@ -219,21 +229,27 @@ BEGIN
                )
            );
 
+    -- Retrieve the automatically generated issue ID.
     SET v_IssuesID = LAST_INSERT_ID();
 
+    -- Create the ticket and store the submitter's name.
     INSERT INTO Ticket (
         TicketDate,
         ContactInfoID,
-        IssuesID
+        IssuesID,
+        SubmittedBy
     )
     VALUES (
                CURDATE(),
                p_ContactInfoID,
-               v_IssuesID
+               v_IssuesID,
+               TRIM(p_SubmittedBy)
            );
 
+    -- Retrieve the automatically generated ticket ID.
     SET v_TicketID = LAST_INSERT_ID();
 
+    -- Register the ticket as incomplete.
     INSERT INTO IncompleteTickets (
         TicketID,
         DateMade,
@@ -245,8 +261,10 @@ BEGIN
                p_TypeOfTicket
            );
 
+    -- Save all database changes.
     COMMIT;
 
+    -- Return the newly created ticket ID.
     SELECT v_TicketID AS NewTicketID;
 
 END$$

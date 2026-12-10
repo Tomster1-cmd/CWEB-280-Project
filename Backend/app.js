@@ -1,18 +1,128 @@
 const express = require("express");
 const path = require("path");
 const db = require("./db");
+const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
+const {engine} = require("express-handlebars");
+const session = require("express-session");
+
+
+const {
+    router: authRouter,
+    authenticate,
+    requireAdmin
+} = require("./authentication");
 
 const app = express();
 const PORT = 3001;
 
+//The server middleware so it can run
+app.use(helmet());
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+
+
+//session cookies config
+if (!process.env.SESSION_SECRET)
+{
+    throw new Error("SESSION_SECRET is required.");
+}
+
+app.use(session({
+    name: "helpdeskSession",
+
+    secret: process.env.SESSION_SECRET,
+
+    resave: false,
+
+    saveUninitialized: false,
+
+    cookie: {
+        httpOnly: true,
+
+        secure: process.env.NODE_ENV === "production",
+
+        sameSite: "strict",
+
+        maxAge: 60 * 60 * 1000
+    }
+}));
+
+//Handlebars config
+
+app.engine("handlebars", engine({
+    defaultLayout: false
+}));
+
+app.set("view engine", "handlebars");
+
+app.set(
+    "views",
+    path.join(__dirname, "../front-end/views")
+);
+
+//login and authentication routes
+
+app.use(authRouter);
+
+app.get("/", (req, res) =>
+{
+    res.sendFile(
+        path.join(__dirname, "../front-end/login.html")
+    );
+});
+
+
+//Security controls for the dashboard
+
+app.get("/dashboard", authenticate, (req, res) =>
+{
+    res.set("Cache-Control", "no-store");
+
+    res.render("dashboard", {
+        username: req.user.Username,
+        role: req.user.Role,
+        isAdmin: req.user.Role === "Admin"
+    });
+});
+
+
+//Non admin assets
+
+const publicFiles = [
+    "login.css",
+    "login.js",
+    "LettuceHelpdesk.css",
+    "LettuceHelpdesk.js",
+    "dashboard.js"
+];
+
+for (const file of publicFiles)
+{
+    app.get("/" + file, (req, res) =>
+    {
+        res.sendFile(
+            path.join(__dirname, "../front-end", file)
+        );
+    });
+}
+
+
+//redirection for the old HTML entry points
+app.get(["/index.html", "/login.html"], (req, res) =>
+{
+    res.redirect("/");
+});
+
 app.use(express.json());
 
-app.use(express.static(path.join(__dirname, "../front-end")));
+
 
 app.get("/api/health", (req, res) => {
     res.json({ message: "Lettuce Helpdesk API is running!" });
 });
-app.get("/api/db-test", (req, res) => {
+app.get("/api/db-test", authenticate, requireAdmin,  (req, res) => {
     db.query("SELECT 1 AS result", (error, results) => {
         if (error) {
             console.error("Database error:", error.message);
@@ -30,131 +140,119 @@ app.get("/api/db-test", (req, res) => {
 });
 
 
-app.get("/api/tickets", (req, res) => {
+app.get("/api/tickets", authenticate, async (req, res) =>
+{
+    try
+    {
+        const sql = `
+            SELECT v.*, t.SubmittedBy,
 
-    const sql = `
-        SELECT v.*,
-            CASE
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM CompletedTickets c
-                    WHERE c.TicketID = v.TicketID
-                ) THEN 'Completed'
+                CASE
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM CompletedTickets c
+                        WHERE c.TicketID = v.TicketID
+                    ) THEN 'Completed'
 
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM IncompleteTickets i
-                    WHERE i.TicketID = v.TicketID
-                ) THEN 'Incomplete'
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM IncompleteTickets i
+                        WHERE i.TicketID = v.TicketID
+                    ) THEN 'Incomplete'
 
-                ELSE 'Unknown'
-            END AS Status
+                    ELSE 'Unknown'
+                END AS Status
 
-        FROM TicketDetailsView v
-        ORDER BY v.TicketID DESC
-    `;
+            FROM TicketDetailsView v
 
-    db.query(sql, (error, results) => {
+            INNER JOIN Ticket t
+                ON t.TicketID = v.TicketID
 
-        if (error)
-        {
-            console.error("Error retrieving tickets:", error.message);
+            WHERE t.ContactInfoID = ?
 
-            return res.status(500).json({
-                message: "Failed to retrieve tickets"
-            });
-        }
+            ORDER BY v.TicketID DESC
+        `;
 
-        res.json(results);
-    });
+        const parameters = [req.user.ContactInfoID];
+
+        const [tickets] = await db.promise().query(
+            sql,
+            parameters
+        );
+
+        res.set("Cache-Control", "no-store");
+        res.json(tickets);
+    }
+    catch (error)
+    {
+        console.error(
+            "Error retrieving tickets:",
+            error.message
+        );
+
+        res.status(500).json({
+            message: "Failed to retrieve tickets."
+        });
+    }
 });
 
-
-
-app.post("/api/tickets", async (req, res) => {
-
+//Authenticates ticket
+app.post("/api/tickets", authenticate, async (req, res) =>
+{
     const {
-        firstName,
-        lastName,
-        department,
         typeOfIssue,
         typeOfTicket,
-        issueDescription
-    } = req.body;
+        issueDescription,
+        submittedBy
+    } = req.body || {};
 
-    if (![firstName, lastName, department,
-        typeOfIssue, typeOfTicket, issueDescription]
+    if (![typeOfIssue, typeOfTicket, issueDescription, submittedBy]
         .every(value =>
             typeof value === "string" && value.trim()))
     {
         return res.status(400).json({
-            message: "Missing required information"
+            message: "Missing required ticket information."
+        });
+    }
+
+    if (submittedBy.trim().length > 100)
+    {
+        return res.status(400).json({
+            message: "Submitter name is too long."
         });
     }
 
     try
     {
-        const connection = db.promise();
-
-        // Find the department
-        const [departments] = await connection.query(
-            "SELECT DepartmentID FROM Department WHERE NameOfDepartment = ?",
-            [department.trim()]
-        );
-
-        if (departments.length === 0)
-        {
-            return res.status(400).json({
-                message: "Department not found"
-            });
-        }
-
-        const departmentId = departments[0].DepartmentID;
-
-        // Create a contact for the person submitting the ticket
-        const [contacts] = await connection.query(
-            "SELECT COALESCE(MAX(ContactInfoID), 0) + 1 AS NewID FROM ContactInfo"
-        );
-
-        const contactInfoId = contacts[0].NewID;
-
-        await connection.query(
-            `INSERT INTO ContactInfo
-             (ContactInfoID, FirstName, LastName, DepartmentID)
-             VALUES (?, ?, ?, ?)`,
-            [contactInfoId, firstName.trim(),
-                lastName.trim(), departmentId]
-        );
-
-        // Create the ticket using the original procedure
-        const [results] = await connection.query(
-            "CALL CreateTicket(?, ?, ?, ?, ?)",
+        const [results] = await db.promise().query(
+            "CALL CreateTicket(?, ?, ?, ?, ?, ?)",
             [
-                contactInfoId,
-                typeOfIssue,
+                req.user.ContactInfoID,
+                typeOfIssue.trim(),
                 null,
-                typeOfTicket,
-                issueDescription
+                typeOfTicket.trim(),
+                issueDescription.trim(),
+                submittedBy.trim()
             ]
         );
 
         res.status(201).json({
-            message: "Ticket created successfully",
+            message: "Ticket created successfully.",
             ticketId: results[0][0].NewTicketID
         });
     }
     catch (error)
     {
-        console.error(error);
+        console.error(
+            "Ticket creation error:",
+            error.message
+        );
 
         res.status(500).json({
-            message: "Failed to create ticket"
+            message: "Failed to create ticket."
         });
     }
 });
-
-
-
 
 
 

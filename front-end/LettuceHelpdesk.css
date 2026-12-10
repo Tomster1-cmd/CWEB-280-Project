@@ -777,3 +777,99 @@ main section {
 .topbar form {
     margin: 0;
 }
+
+/* =====================================
+   DASHBOARD TICKET FORM
+   ===================================== */
+
+#ticketForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 600px;
+}
+
+#ticketForm input,
+#ticketForm select,
+#ticketForm textarea {
+    padding: 12px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    font-size: 15px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+#ticketForm textarea {
+    resize: vertical;
+}
+
+#submitTicketButton {
+    background-color: #09C071;
+    color: #161616;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#submitTicketButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#ticketStatus {
+    font-weight: bold;
+}
+
+#new-ticket {
+    scroll-margin-top: 100px;
+}
+
+/*Create ticket button*/
+#openTicket {
+    background-color: #00994d;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#openTicket:hover {
+    background-color: #007a3d;
+}
+
+/*Ticket popup*/
+#ticketPopup:not([open]) {
+    display: none;
+}
+
+#ticketPopup {
+    background-color: #252525;
+    color: white;
+    border: 1px solid #00994d;
+    border-radius: 10px;
+    padding: 25px;
+    width: 90%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin: auto;
+}
+
+#ticketPopup::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+#closeTicket {
+    background: none;
+    color: white;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+}
