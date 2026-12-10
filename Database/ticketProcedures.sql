@@ -13,7 +13,6 @@ BEGIN
     DECLARE v_TypeOfTicket VARCHAR(50);
     DECLARE v_IncompleteID INT DEFAULT NULL;
 
-
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
         BEGIN
             ROLLBACK;
@@ -68,8 +67,8 @@ BEGIN
     WHERE IncompleteTicketsID = v_IncompleteID;
 
     COMMIT;
-END$$
 
+END$$
 
 
 -- REOPEN TICKET PROCEDURE
@@ -80,6 +79,7 @@ CREATE PROCEDURE ReopenTicket(
     IN p_TicketID INT
 )
 BEGIN
+
     DECLARE v_TypeOfTicket VARCHAR(50);
     DECLARE v_CompletedID INT DEFAULT NULL;
 
@@ -136,14 +136,11 @@ BEGIN
     WHERE CompletedTicketsID = v_CompletedID;
 
     COMMIT;
-END$$
 
-DELIMITER ;
+END$$
 
 
 -- creates ticket
-
-DELIMITER $$
 
 DROP PROCEDURE IF EXISTS CreateTicket$$
 
@@ -153,9 +150,11 @@ CREATE PROCEDURE CreateTicket(
     IN p_Priority VARCHAR(50),
     IN p_TypeOfTicket VARCHAR(50),
     IN p_IssueDescription TEXT,
-    IN p_SubmittedBy VARCHAR(100)
+    IN p_SubmittedBy VARCHAR(100),
+    IN p_UserID INT
 )
 BEGIN
+
     DECLARE v_IssuesID INT;
     DECLARE v_TicketID INT;
 
@@ -212,6 +211,18 @@ BEGIN
             SET MESSAGE_TEXT = 'Contact does not exist';
     END IF;
 
+    -- Verify that the employee account exists.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Users
+        WHERE UserID = p_UserID
+          AND ContactInfoID = p_ContactInfoID
+          AND Role = 'Employee'
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Invalid employee account';
+    END IF;
+
     -- Create the issue and calculate its priority.
     INSERT INTO Issues (
         TypeOfIssue,
@@ -237,13 +248,15 @@ BEGIN
         TicketDate,
         ContactInfoID,
         IssuesID,
-        SubmittedBy
+        SubmittedBy,
+        UserID
     )
     VALUES (
                CURDATE(),
                p_ContactInfoID,
                v_IssuesID,
-               TRIM(p_SubmittedBy)
+               TRIM(p_SubmittedBy),
+               p_UserID
            );
 
     -- Retrieve the automatically generated ticket ID.

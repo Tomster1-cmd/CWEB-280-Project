@@ -17,18 +17,22 @@
 <body>
 
 {{!--
-     Nav Bar
+    Nav Bar
 
-     Admin navigation will only be visible after backend has authorized it
-     --}}
+    Admin navigation will only be visible after backend has authorized it
+--}}
 
 <nav class="topbar">
 
     <a href="#dashboard">Dashboard</a>
 
-    <a href="#new-ticket">New Tickets</a>
+    {{#unless isAdmin}}
 
-    <a href="#my-tickets">My Tickets</a>
+        <a href="#new-ticket">New Tickets</a>
+
+        <a href="#my-tickets">My Tickets</a>
+
+    {{/unless}}
 
     {{#if isAdmin}}
 
@@ -66,130 +70,134 @@
     </section>
 
 
+    {{#unless isAdmin}}
+
     {{!-- Create a ticket
 
-     Submits tickets to the database API.
-     Employee identity comes from the session.
-     Priority is calculated automatically.
-   --}}
+        Submits tickets to the database API.
+        Account ownership comes from the session.
+        Priority is calculated automatically.
+    --}}
 
-    <section id="new-ticket">
+        <section id="new-ticket">
 
-        <h2>Create a Ticket</h2>
+            <h2>Create a Ticket</h2>
 
-        <p>Submit a support ticket to the IT department.</p>
+            <p>Submit a support ticket to the IT department.</p>
 
-        <button type="button" id="openTicket">
-            Create a Ticket
-        </button>
+            <button type="button" id="openTicket">
+                Create a Ticket
+            </button>
 
-        <dialog id="ticketPopup">
+            <dialog id="ticketPopup">
 
-            <div class="ticket-popup-header">
+                <div class="ticket-popup-header">
 
-                <h2>Submit a Support Ticket</h2>
+                    <h2>Submit a Support Ticket</h2>
 
-                <button type="button"
-                        id="closeTicket"
-                        aria-label="Close ticket form">
-                    &times;
-                </button>
+                    <button type="button"
+                            id="closeTicket"
+                            aria-label="Close ticket form">
+                        &times;
+                    </button>
 
-            </div>
+                </div>
 
-            <form id="ticketForm">
+                <form id="ticketForm">
 
-                <label for="ticketName">Submitted By</label>
+                    <label for="ticketName">Submitted By</label>
 
-                <input type="text"
-                       id="ticketName"
-                       placeholder="Enter your full name"
-                       maxlength="100"
-                       required>
+                    <input type="text"
+                           id="ticketName"
+                           placeholder="Enter your full name"
+                           maxlength="100"
+                           required>
 
-                <label for="ticketIssue">Type of Issue</label>
+                    <label for="ticketIssue">Type of Issue</label>
 
-                <select id="ticketIssue" required>
+                    <select id="ticketIssue" required>
 
-                    <option value="">Select an issue</option>
-                    <option value="Hardware">Hardware</option>
-                    <option value="Software">Software</option>
-                    <option value="Network">Network</option>
-                    <option value="Account Access">Account Access</option>
-                    <option value="Other">Other</option>
+                        <option value="">Select an issue</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Software">Software</option>
+                        <option value="Network">Network</option>
+                        <option value="Account Access">Account Access</option>
+                        <option value="Other">Other</option>
 
-                </select>
+                    </select>
 
-                <label for="ticketSubject">Subject</label>
+                    <label for="ticketSubject">Subject</label>
 
-                <input type="text"
-                       id="ticketSubject"
-                       placeholder="Enter a brief subject"
-                       maxlength="100"
-                       required>
+                    <input type="text"
+                           id="ticketSubject"
+                           placeholder="Enter a brief subject"
+                           maxlength="100"
+                           required>
 
-                <label for="ticketDescription">Description</label>
+                    <label for="ticketDescription">Description</label>
 
-                <textarea id="ticketDescription"
-                          placeholder="Describe your issue"
-                          rows="5"
-                          maxlength="5000"
-                          required></textarea>
+                    <textarea id="ticketDescription"
+                              placeholder="Describe your issue"
+                              rows="5"
+                              maxlength="5000"
+                              required></textarea>
 
-                <p>
-                    Ticket priority is automatically determined
-                    based on the reported issue.
-                </p>
+                    <p>
+                        Ticket priority is automatically determined
+                        based on the reported issue.
+                    </p>
 
-                <button type="submit" id="submitTicketButton">
-                    Submit Ticket
-                </button>
+                    <button type="submit" id="submitTicketButton">
+                        Submit Ticket
+                    </button>
 
-                <p id="ticketStatus" role="status"></p>
+                    <p id="ticketStatus" role="status"></p>
 
-            </form>
+                </form>
 
-        </dialog>
+            </dialog>
 
-    </section>
+        </section>
 
 
-    {{!-- Emploee/User tickets --}}
+        {{!-- Employee/User tickets --}}
 
-    <section id="my-tickets">
+        <section id="my-tickets">
 
-        <h2>My Tickets</h2>
+            <h2>My Tickets</h2>
 
-        <table id="ticketTable">
+            <table id="ticketTable">
 
-            <thead>
-            <tr>
-                <th>Ticket ID</th>
-                <th>Employee</th>
-                <th>Department</th>
-                <th>Subject</th>
-                <th>Priority</th>
-                <th>Status</th>
-            </tr>
-            </thead>
+                <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
 
-            <tbody id="ticketTableBody">
+                <tbody id="ticketTableBody">
 
-            {{!-- Tickets will be loaded from the database API. --}}
+                {{!-- Tickets will be loaded from the database API. --}}
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
 
-    </section>
+        </section>
+
+    {{/unless}}
 
 
     {{!--
-         Admin role dashboard
+        Admin role dashboard
 
-         Only rendered for administrators, API permissions
-         must also be verified by the backend.
-          --}}
+        Only rendered for administrators, API permissions
+        must also be verified by the backend.
+    --}}
 
     {{#if isAdmin}}
 
@@ -202,6 +210,57 @@
                 and view database statistics.
             </p>
 
+
+            {{!-- Ticket statistics --}}
+
+            <div class="ticket-statistics">
+
+                <div class="stat-card">
+
+                    <h3>Total Tickets</h3>
+
+                    <p id="totalTickets">0</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <h3>Incomplete Tickets</h3>
+
+                    <p id="incompleteTickets">0</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <h3>Completed Tickets</h3>
+
+                    <p id="completedTickets">0</p>
+
+                </div>
+
+            </div>
+
+
+            {{!-- Filters the tickets by status --}}
+
+            <div class="ticket-filters">
+
+                <label for="ticketFilter">Filter Tickets:</label>
+
+                <select id="ticketFilter">
+
+                    <option value="All">All Tickets</option>
+                    <option value="Incomplete">Incomplete</option>
+                    <option value="Completed">Completed</option>
+
+                </select>
+
+            </div>
+
+
+            {{!-- Admin ticket table --}}
+
             <table id="adminTicketTable">
 
                 <thead>
@@ -210,6 +269,7 @@
                     <th>Employee</th>
                     <th>Department</th>
                     <th>Subject</th>
+                    <th>Date Created</th>
                     <th>Priority</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -217,16 +277,78 @@
                 </thead>
 
                 <tbody id="adminTicketTableBody">
+
+                {{!-- Tickets will be loaded from the admin API. --}}
+
                 </tbody>
 
             </table>
 
         </section>
 
+
+        {{!-- Admin ticket details popup --}}
+
+        <dialog id="adminTicketPopup">
+
+            <button type="button"
+                    id="closeAdminTicket"
+                    aria-label="Close ticket details">
+                &times;
+            </button>
+
+            <h2>Ticket Details</h2>
+
+            <p>
+                Ticket ID:
+                <span id="detailTicketID"></span>
+            </p>
+
+            <p>
+                Employee:
+                <span id="detailEmployee"></span>
+            </p>
+
+            <p>
+                Department:
+                <span id="detailDepartment"></span>
+            </p>
+
+            <p>
+                Date Created:
+                <span id="detailDate"></span>
+            </p>
+
+            <p>
+                Priority:
+                <span id="detailPriority"></span>
+            </p>
+
+            <p>
+                Status:
+                <span id="detailStatus"></span>
+            </p>
+
+            <h3>Issue Description</h3>
+
+            <p id="detailDescription"></p>
+
+            <button type="button" id="completeTicket">
+                Complete Ticket
+            </button>
+
+            <button type="button" id="reopenTicket">
+                Reopen Ticket
+            </button>
+
+            <p id="adminTicketStatus" role="status"></p>
+
+        </dialog>
+
     {{/if}}
 
 
-    {{!-- Users' prefrences --}}
+    {{!-- Users' preferences --}}
 
     <section id="preferences">
 
@@ -256,5 +378,6 @@
 
 <!-- Dashboard functionality -->
 <script src="../dashboard.js"></script>
+
 </body>
 </html>
