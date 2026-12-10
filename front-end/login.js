@@ -115,9 +115,7 @@ loginForm.addEventListener("submit", async function(event)
             );
         }
 
-        // The backend stores the JWT in an
-        // HTTP-only cookie.
-        // Redirect to the protected dashboard.
+
         window.location.href = "/dashboard";
 
     }

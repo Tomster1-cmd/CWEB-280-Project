@@ -92,3 +92,13 @@ DESCRIBE ContactInfo;
 SHOW CREATE TABLE Ticket;
 
 SELECT * FROM Department;
+
+
+
+-- Stores the name of the person who
+-- submitted a ticket separately from
+-- the authenticated account.
+
+
+ALTER TABLE Ticket
+    ADD COLUMN SubmittedBy VARCHAR(100);

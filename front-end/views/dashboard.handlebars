@@ -11,7 +11,7 @@
     <title>Dashboard | Lettuce Helpdesk</title>
 
     <link rel="stylesheet"
-          href="/front-end/LettuceHelpdesk.css">
+          href="../LettuceHelpdesk.css">
 </head>
 
 <body>
@@ -66,18 +66,90 @@
     </section>
 
 
-    {{!-- Create a ticket  --}}
+    {{!-- Create a ticket
+
+     Submits tickets to the database API.
+     Employee identity comes from the session.
+     Priority is calculated automatically.
+   --}}
 
     <section id="new-ticket">
 
         <h2>Create a Ticket</h2>
 
-        <p>
-            Submit a support ticket to
-            the IT department.
-        </p>
+        <p>Submit a support ticket to the IT department.</p>
 
-        {{!-- Ticket form will be restored here. --}}
+        <button type="button" id="openTicket">
+            Create a Ticket
+        </button>
+
+        <dialog id="ticketPopup">
+
+            <div class="ticket-popup-header">
+
+                <h2>Submit a Support Ticket</h2>
+
+                <button type="button"
+                        id="closeTicket"
+                        aria-label="Close ticket form">
+                    &times;
+                </button>
+
+            </div>
+
+            <form id="ticketForm">
+
+                <label for="ticketName">Submitted By</label>
+
+                <input type="text"
+                       id="ticketName"
+                       placeholder="Enter your full name"
+                       maxlength="100"
+                       required>
+
+                <label for="ticketIssue">Type of Issue</label>
+
+                <select id="ticketIssue" required>
+
+                    <option value="">Select an issue</option>
+                    <option value="Hardware">Hardware</option>
+                    <option value="Software">Software</option>
+                    <option value="Network">Network</option>
+                    <option value="Account Access">Account Access</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+                <label for="ticketSubject">Subject</label>
+
+                <input type="text"
+                       id="ticketSubject"
+                       placeholder="Enter a brief subject"
+                       maxlength="100"
+                       required>
+
+                <label for="ticketDescription">Description</label>
+
+                <textarea id="ticketDescription"
+                          placeholder="Describe your issue"
+                          rows="5"
+                          maxlength="5000"
+                          required></textarea>
+
+                <p>
+                    Ticket priority is automatically determined
+                    based on the reported issue.
+                </p>
+
+                <button type="submit" id="submitTicketButton">
+                    Submit Ticket
+                </button>
+
+                <p id="ticketStatus" role="status"></p>
+
+            </form>
+
+        </dialog>
 
     </section>
 
@@ -182,5 +254,7 @@
 
 </footer>
 
+<!-- Dashboard functionality -->
+<script src="../dashboard.js"></script>
 </body>
 </html>
